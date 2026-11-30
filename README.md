@@ -133,7 +133,9 @@ Happ — или отсканировать QR с экрана терминала
 Выпуск — `certbot certonly --webroot` (nginx не останавливается, конфиг не правится).
 Продление — системный `certbot.timer` дважды в сутки запускает `certbot renew`;
 хук `/etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh` перезагружает nginx,
-чтобы тот подхватил обновлённый сертификат. Проверка: `certbot renew --dry-run`.
+чтобы тот подхватил обновлённый сертификат. Проверка вручную:
+`certbot renew --dry-run --no-random-sleep-on-renew` (без флага certbot перед проверкой
+спит случайные 1–8 минут; на Ubuntu 24.04 системный таймер запускает его уже с этим флагом).
 
 ## Файлы
 

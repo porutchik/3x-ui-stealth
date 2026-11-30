@@ -367,6 +367,8 @@ WEB_PATH="/$(rnd 18)/"
 
 log "Установка 3x-ui: порт 127.0.0.1:$PANEL_PORT, webPath $WEB_PATH"
 curl -fLs "$XUI_INSTALL_URL" -o /tmp/xui-install.sh || die "не удалось скачать install.sh 3x-ui"
+# XUI_ENABLE_FAIL2BAN читают установщики до v3.12; начиная с v3.12 неинтерактивный
+# режим сам выбирает «не ставить fail2ban» и пишет XUI_ENABLE_FAIL2BAN=false в /etc/default/x-ui
 XUI_NONINTERACTIVE=1 XUI_DB_TYPE=sqlite XUI_SSL_MODE=none XUI_ENABLE_FAIL2BAN=false \
     XUI_USERNAME="$PANEL_USER" XUI_PASSWORD="$PANEL_PASS" \
     XUI_PANEL_PORT="$PANEL_PORT" XUI_WEB_BASE_PATH="$WEB_PATH" \
@@ -763,7 +765,10 @@ case "$CODE" in
     *) warn "путь $WS_PATH отдал HTTP $CODE (ожидался 400/404)" ;;
 esac
 
-certbot renew --dry-run >/dev/null 2>&1 \
+# --no-random-sleep-on-renew обязателен: иначе certbot в неинтерактивном режиме
+# перед проверкой спит случайные 1–8 минут и самопроверка молча висит всё это время;
+# timeout — страховка от подвисшего обращения к тестовому серверу Let's Encrypt
+timeout 180 certbot renew --dry-run --no-random-sleep-on-renew >/dev/null 2>&1 \
     || warn "certbot renew --dry-run не прошёл — проверьте /var/log/letsencrypt/letsencrypt.log"
 
 #-------------------------------------------------------------------------------
