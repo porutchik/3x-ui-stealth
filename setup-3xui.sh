@@ -258,13 +258,15 @@ wait_unattended_upgrades() {
 }
 wait_unattended_upgrades
 
-log "Установка пакетов: nginx, certbot, dig (dnsutils), jq, qrencode, sqlite3, unzip, iftop, mtr-tiny, ifstat"
+log "Установка пакетов: nginx, certbot, dig (dnsutils), jq, qrencode, sqlite3, unzip, iftop, mtr-tiny, ifstat, iptables"
 export DEBIAN_FRONTEND=noninteractive
 # DPkg::Lock::Timeout — ждать до 5 минут, если apt/dpkg занят (напр., unattended-upgrades)
 APT_OPTS="-o DPkg::Lock::Timeout=300"
 apt-get $APT_OPTS update -qq
+# iptables — обязательно здесь: в базовой Debian 12 его нет, а правила файрвола
+# применяются до установки iptables-persistent (иначе «iptables: command not found»)
 apt-get $APT_OPTS install -y -qq nginx certbot python3-certbot-nginx curl unzip jq qrencode sqlite3 dnsutils \
-    iftop mtr-tiny ifstat \
+    iftop mtr-tiny ifstat iptables \
     >/root/setup-apt.log 2>&1 \
     || { tail -n 20 /root/setup-apt.log >&2; die "apt-get install не удался (лог: /root/setup-apt.log)"; }
 
